@@ -1,6 +1,6 @@
 # Roll out native purpose-based references and reinstall skills
 
-**Decision:** [Reviewed ThinkForward-native rollout](../decisions/20261116-0215-rollout-purpose-based-native-skills.md).
+**Decision:** [Reviewed ThinkForward-native rollout](../../decisions/20261116-0215-rollout-purpose-based-native-skills.md).
 
 ## What
 
@@ -248,3 +248,79 @@ skills or hiding unrelated installed-version changes.
 ## Dependencies
 
 None.
+
+## Validation evidence
+
+**Date:** 2026-11-16
+
+1. **Source scope:** All eight source instruction changes matched the exact
+   approved replacements. All eighteen reviewed source files, frontmatter,
+   source permissions, and own-provider resources matched their expected
+   forms after publication.
+2. **Publication:** Source updates were pushed and matching local/remote
+   references verified for
+   [Agent Hub dbf8ea9](https://github.com/thinkforward-ai/agent-hub/commit/dbf8ea9fadc967e369c47b4db03b2c18cc406cb2)
+   and
+   [Project Guide 261ff4d](https://github.com/thinkforward-ai/project-guide/commit/261ff4d110c73c29616cd21524f35bb9e170469a).
+   The source-only Project Guide task is closed in its own repository.
+3. **Reinstallation:** Fourteen native skills and four supporting resources
+   were staged, backed up, and activated. All eighteen installed files
+   matched the reviewed source forms after standard name/provenance
+   transformations. The three disclosed milestone-guidance updates are
+   included. Instruction modes are `0644`, native directories are `0755`,
+   and supporting-file permissions match reviewed source.
+4. **Recovery:** All eighteen original files and their modes were verified
+   in `~/.agent-hub/backups/native-skills-20261116-022751-l50y5t85/`,
+   with a recovery manifest. Backups are retained.
+5. **Safety checks:** Seven final fixture cases passed: successful install,
+   repeat no-op, rollback after 1/9/18 writes, concurrent-edit refusal, and
+   symlink refusal, with extra user files, a vendor skill, aliases, tools,
+   and startup data preserved. The first fixture attempt stopped because
+   its implicit directory mode differed under the environment's umask;
+   fixture modes were made explicit without relaxing live validation.
+   No live instruction files changed until all safety cases passed.
+6. **Live checks:** A second live install was a no-op without new backups
+   or rewrites. All 42 native instruction paths across Factory Droid,
+   Devin CLI, and Claude Code resolved to the correct shared files.
+   A terminology provider was selected from its description and its own
+   declared catalogue link was followed successfully.
+7. **Regression and formatting:** All seventeen installer regressions
+   passed in 1.105 seconds. Bash syntax, exact-content, metadata, foreign
+   reference, and scoped whitespace checks passed. Broad repository checks
+   reported unrelated EOF warnings in concurrent issue-register edits in
+   Agent Hub and Project Guide; those files were not modified or staged.
+8. **Boundaries:** Live writes were limited to the reviewed native files,
+   recovery copies, and temporary staging. Service-synced skills, tool
+   payloads, models, aliases, startup files, and unrelated repository work
+   were excluded. No audio capture, model/package downloads, or privilege
+   changes occurred.
+9. **Limits:** Source and policy checks are not automated model-behavior
+   evaluation. No roadmap milestone or native Windows/macOS support is
+   claimed. Temporary review resources are removed after this evidence
+   is recorded; recovery copies are not temporary resources.
+
+## Completion
+
+**Date:** 2026-11-16
+**Confirmed by:** AI (Installer maintainer, delegated)
+
+1. **Approved source scope met:** The skill maintainer verified exactly
+   eight approved native instruction edits, with metadata, own-resource
+   links, source modes, and unrelated instructions preserved.
+2. **Source publication met:** Both source commits linked above are
+   published with matching local/remote references and passing scoped
+   checks. Unrelated issue-register edits were excluded.
+3. **Native installation met:** Fourteen native skills and four resources
+   match the reviewed forms, including all three disclosed existing
+   milestone-guidance differences; 42 client paths resolve correctly.
+4. **Recovery and refusal checks met:** All eighteen backup contents and
+   modes were verified. Seven safety cases and the live repeat no-op
+   passed without overwriting concurrent or extra data.
+5. **Lookup and regression checks met:** Provider-led resource lookup,
+   Bash syntax, scoped formatting, and seventeen installer regressions
+   passed. Source review is not model-behavior evaluation.
+6. **Preservation and cleanup met:** Third-party skills and protected
+   configuration/tooling were excluded from writes, recovery copies
+   remain, and this batch's three review files and empty scratch directory
+   were removed after recording evidence. There is no roadmap to update;
+   no milestone or untested platform support is claimed.
