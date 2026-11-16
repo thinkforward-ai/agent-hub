@@ -14,7 +14,7 @@ usage() {
   printf '%s\n' 'Usage: install.sh [--backup-existing] [--no-shell-hook]' \
     'Set up Agent Hub once, or migrate a legacy installation to the shared skill layout.' \
     'Conflicting skill paths are backed up automatically. --backup-existing is accepted for compatibility.' \
-    'Adds a marked Agent Hub bootstrap hook to ~/.bashrc; --no-shell-hook skips it.'
+    'Creates Hub bin and adds marked Bash login-profile PATH and ~/.bashrc hooks; --no-shell-hook skips both hooks.'
 }
 
 fail() { printf 'Error: %s\n' "$*" >&2; exit 1; }
@@ -27,38 +27,129 @@ retire_ownership_marker() {
   fi
 }
 
-# Deploy bootstrap.sh when absent and add the marked ~/.bashrc hook once.
-setup_shell() {
-  local source="$1" bootstrap="$AGENT_HUB_HOME/bootstrap.sh" rc="$HOME/.bashrc" backup=""
+# Keep shell setup transactional without replacing the installer's EXIT trap.
+setup_shell() (
+  local source="$1" bootstrap="$AGENT_HUB_HOME/bootstrap.sh" bin="$AGENT_HUB_HOME/bin"
+  local work profile candidate block path backup index
+  local complete=false bin_created=false bootstrap_created=false
+  local -a targets=() staged=() backups=() applied=()
+
+  [ ! -L "$bin" ] && { [ ! -e "$bin" ] || [ -d "$bin" ]; } ||
+    fail "Hub bin is not a regular directory: $bin"
+  work="$(mktemp -d)"
+  cleanup_shell_setup() {
+    local status=$? i
+    trap - EXIT
+    set +e
+    if [ "$complete" != true ]; then
+      for ((i=${#applied[@]}-1; i>=0; i--)); do
+        index="${applied[i]}"
+        path="${targets[index]}"
+        if [ -n "${backups[index]}" ]; then
+          cp -p "${backups[index]}" "$path" ||
+            printf 'Could not restore %s; backup: %s\n' "$path" "${backups[index]}" >&2
+        else
+          rm -f "$path"
+        fi
+      done
+      if [ "$bootstrap_created" = true ]; then rm -f "$bootstrap"; fi
+      if [ "$bin_created" = true ]; then rmdir "$bin" 2>/dev/null || true; fi
+    fi
+    rm -rf "$work"
+    exit "$status"
+  }
+  trap cleanup_shell_setup EXIT
+
+  stage_shell_hook() {
+    local target="$1" opening="$2" closing="$3" body="$4"
+    local stage="$work/${#targets[@]}" existing="$work/existing-block"
+    [ ! -L "$target" ] && { [ ! -e "$target" ] || [ -f "$target" ]; } ||
+      fail "shell startup path is not a regular file: $target"
+    if [ -f "$target" ]; then
+      if grep -Fxq "$opening" "$target" || grep -Fxq "$closing" "$target"; then
+        awk -v opening="$opening" -v closing="$closing" '
+          $0 == opening { starts++; inside = 1 }
+          inside { print }
+          $0 == closing { ends++; inside = 0 }
+          END { if (starts != 1 || ends != 1 || inside) exit 1 }
+        ' "$target" >"$existing" ||
+          fail "incomplete or duplicate Agent Hub hook in $target"
+        printf '%s\n' "$body" >"$work/expected-block"
+        cmp -s "$existing" "$work/expected-block" ||
+          fail "existing Agent Hub hook differs in $target; review it before updating"
+        return 0
+      fi
+      cp -p "$target" "$stage"
+    else
+      : >"$stage"
+      chmod 644 "$stage"
+    fi
+    if [ -s "$stage" ] && [ -n "$(tail -c 1 "$stage")" ]; then printf '\n' >>"$stage"; fi
+    printf '%s\n' "$body" >>"$stage"
+    targets+=("$target")
+    staged+=("$stage")
+    backups+=("")
+  }
+
+  if [ "$shell_hook" = true ]; then
+    printf -v block '%s\n' '# >>> agent-hub >>>' \
+      '[ -f "${AGENT_HUB_HOME:-$HOME/.agent-hub}/bootstrap.sh" ] && . "${AGENT_HUB_HOME:-$HOME/.agent-hub}/bootstrap.sh"' \
+      '# <<< agent-hub <<<'
+    stage_shell_hook "$HOME/.bashrc" '# >>> agent-hub >>>' '# <<< agent-hub <<<' "${block%$'\n'}"
+    profile="$HOME/.profile"
+    for candidate in "$HOME/.bash_profile" "$HOME/.bash_login" "$HOME/.profile"; do
+      if [ -f "$candidate" ] && [ -r "$candidate" ]; then
+        profile="$candidate"
+        break
+      fi
+    done
+    printf -v block '%s\n' '# >>> agent-hub PATH >>>' \
+      'case ":${PATH-}:" in' \
+      '    *":${AGENT_HUB_HOME:-$HOME/.agent-hub}/bin:"*) ;;' \
+      '    *) PATH="${AGENT_HUB_HOME:-$HOME/.agent-hub}/bin${PATH:+:$PATH}" ;;' \
+      'esac' 'export PATH' '# <<< agent-hub PATH <<<'
+    stage_shell_hook "$profile" '# >>> agent-hub PATH >>>' '# <<< agent-hub PATH <<<' "${block%$'\n'}"
+  fi
+
+  # Back up every existing target before changing any live file.
+  for ((index=0; index<${#targets[@]}; index++)); do
+    path="${targets[index]}"
+    if [ -f "$path" ]; then
+      mkdir -p "$AGENT_HUB_HOME/backups"
+      backup="$(mktemp "$AGENT_HUB_HOME/backups/$(basename "$path")-$(date -u +%Y%m%d-%H%M%S)-XXXXXX")"
+      cp -p "$path" "$backup"
+      cmp -s "$path" "$backup" || fail "cannot verify backup of $path"
+      backups[index]="$backup"
+    fi
+  done
+  if [ ! -d "$bin" ]; then
+    mkdir "$bin"
+    bin_created=true
+    chmod 755 "$bin"
+    printf 'Created executable directory: %s\n' "$bin"
+  fi
   if [ ! -f "$source" ]; then
     printf 'Bootstrap resource not found; %s was not deployed.\n' "$bootstrap"
   elif [ ! -e "$bootstrap" ] && [ ! -L "$bootstrap" ]; then
+    bootstrap_created=true
     cp "$source" "$bootstrap"
     chmod 644 "$bootstrap"
     printf 'Installed shell bootstrap: %s\n' "$bootstrap"
   elif ! cmp -s "$source" "$bootstrap"; then
     printf 'Left existing %s unchanged; it differs from the bundled bootstrap.\n' "$bootstrap"
   fi
-  [ "$shell_hook" = true ] || return 0
-  if [ -e "$rc" ] || [ -L "$rc" ]; then
-    if [ ! -f "$rc" ]; then
-      printf 'Skipped shell hook: %s is not a regular file.\n' "$rc"
-      return 0
+  for ((index=0; index<${#targets[@]}; index++)); do
+    path="${targets[index]}"
+    applied+=("$index")
+    cp -p "${staged[index]}" "$path"
+    cmp -s "${staged[index]}" "$path" || fail "cannot verify shell hook in $path"
+    printf 'Added Agent Hub shell hook to %s\n' "$path"
+    if [ -n "${backups[index]}" ]; then
+      printf 'Backup of previous %s: %s\n' "$path" "${backups[index]}"
     fi
-    grep -Fxq '# >>> agent-hub >>>' "$rc" && return 0
-    mkdir -p "$AGENT_HUB_HOME/backups"
-    backup="$AGENT_HUB_HOME/backups/bashrc-$(date -u +%Y%m%d-%H%M%S)"
-    [ ! -e "$backup" ] || fail "backup path already exists: $backup"
-    cp "$rc" "$backup"
-    cmp -s "$rc" "$backup" || fail "cannot verify backup of $rc"
-    if [ -s "$rc" ] && [ -n "$(tail -c 1 "$rc")" ]; then printf '\n' >>"$rc"; fi
-  fi
-  printf '%s\n' '# >>> agent-hub >>>' \
-    '[ -f "${AGENT_HUB_HOME:-$HOME/.agent-hub}/bootstrap.sh" ] && . "${AGENT_HUB_HOME:-$HOME/.agent-hub}/bootstrap.sh"' \
-    '# <<< agent-hub <<<' >>"$rc"
-  printf 'Added Agent Hub bootstrap hook to %s\n' "$rc"
-  if [ -n "$backup" ]; then printf 'Backup of previous %s: %s\n' "$rc" "$backup"; fi
-}
+  done
+  complete=true
+)
 
 while [ "$#" -gt 0 ]; do
   case "$1" in

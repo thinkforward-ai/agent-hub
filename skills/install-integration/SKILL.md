@@ -51,11 +51,19 @@ metadata:
    the desktop password dialog; otherwise give the user the command to run.
    Keep OS-managed tools in their normal locations. Install custom
    resources under `${AGENT_HUB_HOME:-$HOME/.agent-hub}/tools/<id>/`,
-   preserving relative paths. Do not create redundant bin links or wrappers.
+   preserving relative paths. For bundled tooling, require an integration
+   ID matching `[a-z0-9][a-z0-9-]*` and an executable declared resource
+   whose resolved path stays inside `tools/<id>/`. Expose it as
+   `bin/<id>` in Hub home using a symlink; verify any required interpreter.
+   Reuse matching managed links; stop on unmanaged or other-provider
+   command, alias, or function collisions. Preserve selected aliases and
+   defaults, but do not require aliases for canonical command lookup.
+   Do not create duplicate wrappers or an installed-tool inventory.
    Implementation languages are unrestricted. Preserve existing files;
    stop on unmanaged collisions and retain prior managed content for recovery.
    Do not introduce `.local`/`.config` storage or edit shell startup files;
-   Agent Hub's installer owns the marked `~/.bashrc` bootstrap hook.
+   Agent Hub's installer owns the marked Bash login-profile PATH block and
+   `~/.bashrc` bootstrap hook.
 
 8. Deploy this skill's declared bootstrap resource as `bootstrap.sh` in
    Agent Hub home when it is missing or outdated. Preserve unrelated content and disclose
@@ -68,21 +76,32 @@ metadata:
    paths and default arguments safely; never evaluate metadata as shell code.
    No declared aliases means no alias configuration.
 
-10. New interactive Bash shells load Hub bootstrap through the installer's
-    `~/.bashrc` hook; explain opening a new terminal, or sourcing it in the
-    current shell, scripts, or shells without the hook.
-    Aliases are not inherited by child processes. Noninteractive Bash requires
-    alias expansion, and alias definitions must be loaded before the command
-    using them is parsed. In an agent's noninteractive Bash, source bootstrap
-    on its own line before the line that calls the alias.
+10. New Bash login shells receive Hub bin on PATH through the installer's
+    marked block in the first readable login profile: `~/.bash_profile`,
+    `~/.bash_login`, or `~/.profile`. Interactive Bash also loads the
+    bootstrap hook in `~/.bashrc`. Verify both hooks and the deployed
+    bootstrap; report missing activation rather than editing startup files.
+    Restart agents from an initialized login environment once after setup.
+    Executables added to Hub bin then need no further restart.
+    In an existing agent or non-interactive shell without Hub bin on PATH,
+    source `${AGENT_HUB_HOME:-$HOME/.agent-hub}/bootstrap.sh` in that
+    same shell before invoking the canonical executable. Children
+    inherit PATH, not aliases. Startup integration remains limited to Bash.
 
 11. Guide the installation until the integration works. After installation,
     run the integration's declared verification yourself and report its
-    output against the expected result. Fall back to one user-run step at a
+    output against the expected result.
+    Run declared checks through the canonical executable, not an alias.
+    Verify its intended target with aliases disabled and in fresh
+    non-interactive and child-process shells after explicit initialization.
+    Report OS-specific checks actually run; leave other-platform
+    validation as TODOs for the corresponding OS owners.
+    Fall back to one user-run step at a
     time, with its expected result, only for steps the agent cannot perform,
     such as privileged installation, microphone or other interactive input,
-    or activation in the user's own shell. Also give the user the alias
-    command for use outside the agent. On failure, diagnose and propose the
+    or activation in the user's own shell.
+    Give the user the canonical command and any selected optional aliases
+    for use outside the agent. On failure, diagnose and propose the
     next step; changes beyond the approved plan need a new preview and
     approval. Finish when verification passes; if it could not run, report
     readiness as unverified.
