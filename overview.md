@@ -23,7 +23,7 @@ Agent Hub moved from linking one complete skills snapshot to a shared set of ind
 2. Review external sources and skills without executing them. Block unsafe or incomplete reviews and unresolved name collisions.
 3. Require separate approval for non-core source additions and skill changes. Installing a skill does not authorize its later consequential actions.
 4. Keep accepted decision records immutable. The later URL-only registry and trusted-core decisions narrow earlier decisions without editing them.
-5. Use [purpose-based references and provider-led resource discovery](decisions/20261116-0143-purpose-based-cross-skill-references.md) when authoring or revising skills. Existing providers are not bulk-migrated by this rule.
+5. Use [purpose-based references and provider-led resource discovery](decisions/20261116-0143-purpose-based-cross-skill-references.md) when authoring or revising skills. Existing providers require an explicitly reviewed migration; the [ThinkForward-native rollout](decisions/20261116-0215-rollout-purpose-based-native-skills.md) covers the approved local native collection.
 
 ## Driving Mode
 
