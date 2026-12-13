@@ -24,6 +24,7 @@ Agent Hub moved from linking one complete skills snapshot to a shared set of ind
 3. Require separate approval for non-core source additions and skill changes. Installing a skill does not authorize its later consequential actions.
 4. Keep accepted decision records immutable. The later URL-only registry and trusted-core decisions narrow earlier decisions without editing them.
 5. Use [purpose-based references and provider-led resource discovery](decisions/20261116-0143-purpose-based-cross-skill-references.md) when authoring or revising skills. Existing providers require an explicitly reviewed migration; the [ThinkForward-native rollout](decisions/20261116-0215-rollout-purpose-based-native-skills.md) covers the approved local native collection.
+6. Implement every change for all supported operating systems (Linux, macOS, and Windows) and all supported agent harnesses (Factory Droid, Devin CLI, and Claude Code); recording a gap is not a substitute for doing the work. Delegate adaptation and validation for each environment to its validation role below, for example a subagent acting as that role, which confirms with live evidence that the change works there. Each proposal and task carries a verdict from every role (no concern, condition, objection, or not applicable with its reason); a task closes only with evidence from each role. Where a role has no holder or cannot reach its environment, the work stays open as that owner's TODO and is not reported as supported there. A newly supported OS or harness gets its validation role first. This rule lives here rather than in the root `AGENTS.md`, because the installer distributes that file as every user's global instructions.
 
 ## Driving Mode
 
@@ -40,8 +41,14 @@ Agent Hub moved from linking one complete skills snapshot to a shared set of ind
 2. **Skill maintainer:** AI (delegated). Designs and reviews skill workflows.
 3. **Installer maintainer:** AI (delegated). Handles platform setup, migration, and recovery.
 4. **Safety and validation reviewer:** AI (delegated). Assesses skill sources and cross-platform behavior.
-5. **Windows owner:** Not assigned. Picks up the Windows command-exposure and native-validation TODO under Q5; platform-specific designs still need approval.
-6. **macOS owner:** Not assigned. Picks up the macOS command-exposure and native-validation TODO under Q5; native command collisions and platform-specific designs still need approval.
+5. **Windows owner:** Not assigned. Mandatory Windows validator for every change; picks up the Windows command-exposure and native-validation TODO under Q5. Until assigned, each change records a Windows TODO. Platform-specific designs still need approval.
+6. **macOS owner:** Not assigned. Mandatory macOS validator for every change; picks up the macOS command-exposure and native-validation TODO under Q5. Until assigned, each change records a macOS TODO. Native command collisions and platform-specific designs still need approval.
+7. **Linux validator:** AI (delegated), on the local Ubuntu machine. Mandatory Linux validator for every change.
+8. **Factory Droid validator:** AI (delegated). Mandatory validator of every change in Factory Droid.
+9. **Claude Code validator:** AI (delegated). Mandatory validator of every change in Claude Code.
+10. **Devin CLI validator:** AI (delegated). Mandatory validator of every change in Devin CLI.
+
+Harness validators check their harness on each OS they can reach; other OS and harness combinations are recorded as TODOs for the OS owners. See the [cross-platform and cross-harness validation decision](decisions/20261213-1234-cross-platform-cross-harness-validation.md).
 
 ## Open Questions
 
