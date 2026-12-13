@@ -78,7 +78,7 @@ Add `Trade-offs` only when material.
 
 ## Second gate
 
-Use `AskUser` with the review as each option's preview, fields separated by blank lines, so the dialog cannot hide it. If it does not fit, print the review and give the options as text instead:
+Use `AskUser` with the full review inside the gate itself, in its preview or detail field (for example an option preview or a detailed-context field), fields separated by blank lines, so the user sees it with the options. Text printed before the gate may not be visible. If the gate has no such field, print the review and give the options as text instead:
 
 1. `Adopt`
 2. `Ignore`

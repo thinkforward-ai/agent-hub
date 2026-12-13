@@ -6,7 +6,7 @@ Provide one shared collection of agent skills and general instructions for Facto
 
 ## Context
 
-Agent Hub moved from linking one complete skills snapshot to a shared set of individually managed skills. This repository contains the installers, core skills, default source list, accepted decisions, and remaining research questions.
+Agent Hub moved from linking one complete skills snapshot to a shared set of individually managed skills. This repository contains the installers, core skills, default source list, accepted decisions, and remaining research questions. The root `AGENTS.md` is the global instruction template the installer copies to every user; keep rules for this project in this overview instead.
 
 ## Scope
 
@@ -45,8 +45,8 @@ Agent Hub moved from linking one complete skills snapshot to a shared set of ind
 6. **macOS owner:** Not assigned. Mandatory macOS validator for every change; picks up the macOS command-exposure and native-validation TODO under Q5. Until assigned, each change records a macOS TODO. Native command collisions and platform-specific designs still need approval.
 7. **Linux validator:** AI (delegated), on the local Ubuntu machine. Mandatory Linux validator for every change.
 8. **Factory Droid validator:** AI (delegated). Mandatory validator of every change in Factory Droid.
-9. **Claude Code validator:** AI (delegated). Mandatory validator of every change in Claude Code.
-10. **Devin CLI validator:** AI (delegated). Mandatory validator of every change in Devin CLI.
+9. **Claude Code validator:** AI (delegated). Mandatory validator of every change in Claude Code. `claude -p` removes `AskUserQuestion` even when `--tools` names it; test ask-tool hooks in an interactive session, for example driven with `npx -y tuistory`.
+10. **Devin CLI validator:** AI (delegated). Mandatory validator of every change in Devin CLI. Print mode in a new folder needs `--respect-workspace-trust false`. Devin also runs `.claude/settings.json` hooks and sets `CLAUDE_PROJECT_DIR`; only `DEVIN_PROJECT_DIR` identifies Devin. Hooks run before Devin's input-schema check, so test with schema-valid input (options need `description`).
 
 Harness validators check their harness on each OS they can reach; other OS and harness combinations are recorded as TODOs for the OS owners. See the [cross-platform and cross-harness validation decision](decisions/20261213-1234-cross-platform-cross-harness-validation.md).
 
