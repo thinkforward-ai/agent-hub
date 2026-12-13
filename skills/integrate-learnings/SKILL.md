@@ -70,7 +70,7 @@ Present:
 **Change:** <exact wording, edit, setting, or instruction>
 ```
 
-Recommend every destination that should change to integrate the learning consistently. Explain why each destination is appropriate. Consider scope, lifetime, audience, ownership, and mutability. The user may choose different destinations.
+Recommend every destination that should change to integrate the learning consistently. Explain why each destination is appropriate. Consider scope, lifetime, audience, ownership, and mutability. Prefer destinations others can benefit from, such as skills or other shared durable artifacts; for a remote skill, that is its upstream source. Recommend `AGENTS.md` only for tuning specific to one user or project. The user may choose different destinations.
 
 When a destination is a skill file from a remote source repository, name its source URL as upstream and make the fix in the source, cloning it or finding it locally.
 

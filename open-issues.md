@@ -79,49 +79,6 @@ Following the [canonical executable decision](decisions/20261115-2209-canonical-
    3. **Evidence required:** Intended-command lookup without aliases, fresh non-interactive and child-process use, argument forwarding and spaces, repeat installation, collisions, preservation, and rollback. Record the macOS version, shell/client, commands, outputs, and remaining limitations; do not infer support for Say's Ubuntu/ALSA implementation.
    4. **Readiness:** Native environment, owner, and any required platform-specific design are missing. This is an owner TODO, not completed support or a ready executable task.
 
-## Q10: Learning destinations beyond AGENTS.md
-
-### Question
-
-Should `integrate-learnings` prefer skills and other shared durable artifacts over `AGENTS.md` when recommending where a learning lands?
-
-### Why It Matters
-
-`AGENTS.md` is personal or project-specific tuning. A learning placed there helps only that setup, while others who use the same skills keep repeating the mistake.
-
-### Context
-
-Raised from the ninetiles project during a learnings review on 2026-11-16. A finding about choice-gate option order was adopted into the global `AGENTS.md`. The user corrected this: "I prefer to not put things into Agents.md - cause it is very special tuning for the particular project. anything others can benefit from - should always go to skills or other durable artifacts available". The change was reverted and raised upstream as Project Guide Q31. The skill's Review step says to "Consider scope, lifetime, audience, ownership, and mutability", but it gives no preference between `AGENTS.md` and shared artifacts.
-
-### Expertise
-
-1. **Skill maintainer:** Owns the `integrate-learnings` Review step wording.
-
-### Resolution Points
-
-- ❓ **Destination preference** (Skill maintainer)
-  - **Resolution:** Pending
-  - **Details:** The wording of the preference in the Review step, and how it interacts with the upstream rule for remote skills.
-
-### Findings
-
-1. `skills/integrate-learnings/SKILL.md` Review step (line 73) lists "scope, lifetime, audience, ownership, and mutability" but states no preference. Line 75 already sends fixes for remote skills to their source, so a shared-destination preference composes with it: when the preferred destination is a remote skill, the change lands upstream.
-2. The user's personal `AGENTS.md` "Durable resources" rule (provider-neutral `AGENTS.md` over harness-specific files) concerns file format, not audience. It does not conflict with preferring skills over `AGENTS.md`.
-3. Changing the skill needs explicit user approval under the overview constraints, so the choice is handed to the user.
-
-### Proposals
-
-**Problem:** Learnings that others could use may land in personal or project `AGENTS.md`, where they help only one setup.
-
-1. **Prefer shared destinations:** Add one sentence after line 73 of the Review step: "Prefer destinations others can benefit from, such as skills or other shared durable artifacts; for a remote skill, that is its upstream source. Recommend `AGENTS.md` only for tuning specific to one user or project."
-   - **Pros:** Matches the user's correction directly. Short, and reuses the existing upstream rule. Reusable learnings reach everyone who uses the skill.
-   - **Cons:** Each such learning needs an upstream change or issue, which is slower than a local edit. Leaves the agent to judge what "others can benefit from" means.
-   - **Verdicts:** Skill maintainer: no concern. Factory Droid, Claude Code, and Devin CLI validators: no concern; all three read the same shared skill text. Linux validator: not applicable, text-only change. Windows and macOS owners (not assigned): not applicable, text-only change.
-2. **Ordered destination ladder:** Replace the scope sentence with an ordered list: (1) the skill whose workflow the learning corrects, upstream if remote; (2) other shared durable project artifacts, such as docs or templates; (3) project `AGENTS.md`, only for tuning specific to that project; (4) personal `AGENTS.md`, only for one user's preferences. Pick the first destination whose audience matches the learning.
-   - **Pros:** Gives a predictable choice and makes the `AGENTS.md` fallbacks explicit.
-   - **Cons:** Longer and more rigid. Some learnings belong in several places, which the ladder handles less well than the existing "every destination" rule.
-   - **Verdicts:** Skill maintainer: condition: keep "recommend every destination that should change", so the ladder orders preference rather than forcing one destination. Harness validators: condition: name the harness-neutral `AGENTS.md` and never a harness-specific file such as `CLAUDE.md`. OS validators: not applicable, text-only change.
-
 ## Q11: Devin CLI configuration path on Windows
 
 ### Question
